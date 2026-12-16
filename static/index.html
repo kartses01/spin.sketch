@@ -1,0 +1,310 @@
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spin + Sketch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Modak&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/pro-draw.css" />
+</head>
+
+  <!-- WELCOME SCREEN -->
+  <section id="welcome-screen" class="welcome-screen">
+    <div class="welcome-content">
+      <h1>Welcome to<br>Spin + Sketch</h1>
+      <button id="start-game" class="welcome-start">Start the game</button>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+
+    <!-- WHEEL SCREEN -->
+    <section id="wheel-section" class="screen">
+      <header class="top-bar">
+        <button class="nav-btn" id="to-main">Main menu</button>
+        <button class="nav-btn" id="to-rules">Rules</button>
+      </header>
+      <div class="wheel-container">
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheel" width="400" height="400"></canvas>
+        </div>
+        <div class="prompt-panel">
+          <div class="prompt-box">
+            <p class="prompt-label">YOUR OPTION</p>
+            <p id="prompt-result" class="prompt-text">Spin the wheel for an art prompt!</p>
+          </div>
+          <button id="spin-btn" class="btn-yellow">SPIN THE WHEEL</button>
+        </div>
+      </div>
+      <button id="to-draw" class="btn-gallery">Draw It</button>
+      <button id="to-gallery" class="btn-gallery">To the Gallery</button>
+    </section>
+
+    <!-- DRAWING SCREEN -->
+    <section id="draw-section" class="screen hidden">
+      <header class="top-bar">
+        <button class="nav-btn" id="draw-back">Back to Wheel</button>
+      </header>
+      <h2>Draw It</h2>
+        <div class="toolbar">
+        <label>Color <input type="color" id="color-picker" value="#5b4ee6"></label>
+        <label>Brush
+            <input type="range" id="brush-size" min="1" max="40" value="6">
+            <span id="brush-size-label">6</span>px
+        </label>
+        <button id="eraser-btn" class="btn btn-tool">Eraser</button>
+        <button id="clear-btn" class="btn btn-tool">Clear</button>
+        <input type="file" id="upload-input" accept="image/png,image/jpeg" hidden>
+        <button id="upload-btn" class="btn-tool">Upload Image</button>
+        </div>
+      <canvas id="draw-canvas" width="800" height="600"></canvas>
+      <button id="open-pro-draw" class="btn btn-tool">Open Pro Drawing Mode</button>
+      <button id="submit-btn" class="btn btn-big" disabled>Submit to Gallery</button>
+      
+    </section>
+
+    <!-- RULES -->
+    <section id="rules-section" class="screen hidden">
+      <h2>Game Rules</h2>
+      <ol>
+        <li>Select Spin the Wheel to start.</li>
+        <li>Wait for the wheel to stop.</li>
+        <li>Draw according to the prompt.</li>
+        <li>Submit it to the gallery.</li>
+      </ol>
+      <button id="rules-ok" class="btn-ok">OK</button>
+    </section>
+
+    <!-- GALLERY -->
+        <section id="gallery-section" class="screen hidden">
+        <header class="gallery-header">
+            <h2>Gallery</h2>
+            <div>
+            <input type="file" id="gallery-upload-input" accept="image/png,image/jpeg" hidden>
+            <button id="gallery-upload-btn" class="nav-btn">Submit New</button>
+            <button id="gallery-back" class="nav-btn">Back</button>
+            </div>
+        </header>
+        <div id="gallery" class="gallery"></div>
+        </section>
+
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close">Close</button>
+      <img id="modal-img" alt="Drawing">
+      <h3 id="modal-prompt"></h3>
+      <p id="modal-date" class="hint"></p>
+      <h4>Comments</h4>
+      <div id="modal-comments" class="comments"></div>
+      <form id="comment-form">
+        <input id="comment-nick" type="text" placeholder="Your nickname" required>
+        <input id="comment-text" type="text" placeholder="Say something nice…" required>
+        <button type="submit" class="btn">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FULL PRO DRAWING MODE -->
+  <div id="pro-draw" class="hidden">
+    <div class="pd-topbar">
+      <button id="pd-close" class="pd-btn">Back</button>
+      <button id="pd-undo" class="pd-btn">Undo</button>
+      <button id="pd-redo" class="pd-btn">Redo</button>
+      <button id="pd-fit" class="pd-btn">Fit</button>
+      <button id="pd-pan" class="pd-btn">Hand</button>
+      <button id="pd-import" class="pd-btn">Import</button>
+      <span class="spacer"></span>
+      <button id="pd-toggle-left" class="pd-btn pd-mobile-only">Tools</button>
+      <button id="pd-toggle-right" class="pd-btn pd-mobile-only">Layers</button>
+      <button id="pd-use" class="pd-btn primary">Use drawing</button>
+    </div>
+
+    <div class="pd-main">
+      <aside id="pd-left" class="pd-panel">
+        <section class="pd-dock">
+          <h4>Color</h4>
+          <div class="pd-color-row">
+            <input id="pd-color" type="color" value="#5b4ee6">
+            <span id="pd-color-hex">#5b4ee6</span>
+          </div>
+          <div id="pd-palette" class="pd-palette"></div>
+        </section>
+        <section class="pd-dock pd-grow">
+          <h4>Brush</h4>
+          <div id="pd-brush-list" class="pd-brush-list"></div>
+        </section>
+        <section class="pd-dock">
+          <h4>Brush Size</h4>
+          <div class="pd-size-row">
+            <input id="pd-size" type="range" min="1" max="200" value="12">
+            <input id="pd-size-num" type="number" min="1" max="200" value="12">
+          </div>
+          <h4>Brush Opacity</h4>
+          <div class="pd-size-row">
+            <input id="pd-bopacity" type="range" min="1" max="100" value="100">
+            <span id="pd-bopacity-label">100%</span>
+          </div>
+        </section>
+      </aside>
+
+      <div class="pd-viewport">
+        <canvas id="pd-view-canvas"></canvas>
+      </div>
+
+      <aside id="pd-right" class="pd-panel">
+        <section class="pd-dock">
+          <h4>Navigator</h4>
+          <canvas id="pd-nav" width="220" height="165"></canvas>
+          <div class="pd-nav-zoom">
+            <button id="pd-zoom-out" class="pd-mini-btn">−</button>
+            <span id="pd-zoom-label">100%</span>
+            <button id="pd-zoom-in" class="pd-mini-btn">+</button>
+          </div>
+        </section>
+        <section class="pd-dock pd-grow">
+          <h4>Layer</h4>
+          <label class="pd-llabel">Opacity
+            <input id="pd-layer-opacity" type="range" min="0" max="100" value="100">
+            <span id="pd-layer-opacity-label">100%</span>
+          </label>
+          <label class="pd-llabel">Blending
+            <select id="pd-layer-blend">
+              <option value="source-over">Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="lighter">Add</option>
+              <option value="darken">Darken</option>
+              <option value="lighten">Lighten</option>
+            </select>
+          </label>
+          <div id="pd-layer-list" class="pd-layer-list"></div>
+          <div class="pd-layer-actions">
+            <button id="pd-layer-add" class="pd-mini-btn">+</button>
+            <button id="pd-layer-dup" class="pd-mini-btn">Dup</button>
+            <button id="pd-layer-merge" class="pd-mini-btn">Merge</button>
+            <button id="pd-layer-up" class="pd-mini-btn">Up</button>
+            <button id="pd-layer-down" class="pd-mini-btn">Down</button>
+            <button id="pd-layer-clear" class="pd-mini-btn">Clear</button>
+            <button id="pd-layer-del" class="pd-mini-btn">Del</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="pd-statusbar">
+      <span id="pd-status-size">1600 × 1200 px</span>
+      <span id="pd-status-layer">Layer 1</span>
+      <span id="pd-status-brush">Pen 12px</span>
+    </div>
+    <input id="pd-import-input" type="file" accept="image/png,image/jpeg" hidden>
+  </div>
+
+  <script src="/static/pro-draw.js"></script>
+  <script src="/static/app.js"></script>
+
+ <script>
+  // Navigation
+  document.getElementById("start-game").addEventListener("click", () => {
+    document.getElementById("welcome-screen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+  });
+
+  document.getElementById("to-draw").addEventListener("click", () => {
+    document.getElementById("wheel-section").classList.add("hidden");
+    document.getElementById("draw-section").classList.remove("hidden");
+  });
+
+  document.getElementById("draw-back").addEventListener("click", () => {
+    document.getElementById("draw-section").classList.add("hidden");
+    document.getElementById("wheel-section").classList.remove("hidden");
+  });
+
+  document.getElementById("to-gallery").addEventListener("click", () => {
+    document.getElementById("wheel-section").classList.add("hidden");
+    document.getElementById("gallery-section").classList.remove("hidden");
+  });
+
+  document.getElementById("gallery-back").addEventListener("click", () => {
+    document.getElementById("gallery-section").classList.add("hidden");
+    document.getElementById("wheel-section").classList.remove("hidden");
+  });
+
+  document.getElementById("to-rules").addEventListener("click", () => {
+    document.getElementById("wheel-section").classList.add("hidden");
+    document.getElementById("rules-section").classList.remove("hidden");
+  });
+
+  document.getElementById("rules-ok").addEventListener("click", () => {
+    document.getElementById("rules-section").classList.add("hidden");
+    document.getElementById("wheel-section").classList.remove("hidden");
+  });
+
+  document.getElementById("to-main").addEventListener("click", () => {
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("welcome-screen").classList.remove("hidden");
+  });
+
+  // Gallery direct file upload
+  const galleryUploadBtn = document.getElementById("gallery-upload-btn");
+  const galleryUploadInput = document.getElementById("gallery-upload-input");
+
+  if (galleryUploadBtn && galleryUploadInput) {
+    galleryUploadBtn.addEventListener("click", () => galleryUploadInput.click());
+
+    galleryUploadInput.addEventListener("change", async () => {
+      const file = galleryUploadInput.files[0];
+      if (!file) return;
+
+      if (!["image/png", "image/jpeg"].includes(file.type)) {
+        alert("Please choose a PNG or JPEG image.");
+        galleryUploadInput.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Image too large (max 5 MB).");
+        galleryUploadInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const imageB64 = reader.result;
+        const prompt = prompt("Enter a prompt / title for this image:") || "Uploaded image";
+
+        try {
+          const res = await fetch("/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, image_b64: imageB64 }),
+          });
+
+          if (res.ok) {
+            alert("Submitted to the gallery!");
+            if (typeof loadGallery === "function") loadGallery();
+          } else {
+            alert("Upload failed.");
+          }
+        } catch (err) {
+          alert("Could not upload image.");
+          console.error(err);
+        }
+      };
+      reader.readAsDataURL(file);
+      galleryUploadInput.value = "";
+    });
+  }
+</script>
+
+<script src="/static/pro-draw.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/upload.js"></script>
+</body>
+</html>
+
+
+
+

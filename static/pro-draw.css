@@ -1,0 +1,527 @@
+/* ===========================================================
+   Pro Drawing Mode — Workspace
+   Desktop: left tools panel | canvas | right layers panel
+   Mobile:  panels become slide-in drawers
+   =========================================================== */
+
+#pro-draw {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #35353d;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 13px;
+  color: #ddd;
+}
+
+#pro-draw.hidden {
+  display: none !important;
+}
+
+/* ---------- Top bar ---------- */
+.pd-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  padding-top: calc(0.3rem + env(safe-area-inset-top));
+  background: #26262c;
+  border-bottom: 1px solid #1a1a1f;
+  flex-wrap: wrap;
+}
+
+.pd-topbar .spacer {
+  flex: 1;
+}
+
+.pd-btn {
+  min-height: 38px;
+  min-width: 38px;
+  border: none;
+  border-radius: 6px;
+  background: #3c3c45;
+  color: #eee;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.6rem;
+}
+
+.pd-btn:hover {
+  background: #4a4a55;
+}
+
+.pd-btn:active,
+.pd-btn.active {
+  background: #5b4ee6;
+}
+
+.pd-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pd-btn.primary {
+  background: #5b4ee6;
+  font-weight: bold;
+}
+
+/* ---------- Main workspace ---------- */
+.pd-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.pd-panel {
+  width: 240px;
+  flex-shrink: 0;
+  background: #2b2b31;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#pd-left {
+  border-right: 1px solid #1a1a1f;
+}
+
+#pd-right {
+  border-left: 1px solid #1a1a1f;
+}
+
+.pd-dock {
+  padding: 0.5rem;
+  border-bottom: 1px solid #1a1a1f;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pd-dock.pd-grow {
+  flex: 1;
+  min-height: 120px;
+}
+
+.pd-dock h4 {
+  background: #3c3c45;
+  color: #ccc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Color panel ---------- */
+.pd-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#pd-color {
+  width: 56px;
+  height: 42px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+#pd-color-hex {
+  font-family: monospace;
+  color: #aaa;
+}
+
+.pd-palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+
+.pd-swatch {
+  aspect-ratio: 1;
+  border: 1px solid #1a1a1f;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pd-swatch:hover {
+  outline: 2px solid #fff;
+}
+
+/* ---------- Brush list ---------- */
+.pd-brush-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.pd-brush {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  border: none;
+  border-radius: 4px;
+  background: #34343b;
+  color: #ddd;
+  cursor: pointer;
+  text-align: left;
+  padding: 0 0.5rem;
+  font-size: 0.82rem;
+}
+
+.pd-brush:hover {
+  background: #40404a;
+}
+
+.pd-brush.active {
+  background: #5b4ee6;
+  color: #fff;
+}
+
+/* ---------- Size / opacity ---------- */
+.pd-size-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pd-size-row input[type="range"] {
+  flex: 1;
+  min-height: 32px;
+}
+
+#pd-size-num {
+  width: 54px;
+  background: #1e1e24;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 0.25rem;
+}
+
+/* ---------- Viewport ---------- */
+.pd-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  background: #35353d;
+}
+
+#pd-view-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ---------- Navigator ---------- */
+#pd-nav {
+  width: 100%;
+  background: #222;
+  border: 1px solid #1a1a1f;
+  border-radius: 4px;
+}
+
+.pd-nav-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+#pd-zoom-label {
+  min-width: 48px;
+  text-align: center;
+  color: #aaa;
+}
+
+/* ---------- Layer panel ---------- */
+.pd-llabel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: #aaa;
+}
+
+.pd-llabel input[type="range"] {
+  flex: 1;
+  min-height: 28px;
+}
+
+#pd-layer-blend {
+  flex: 1;
+  background: #1e1e24;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 0.25rem;
+}
+
+.pd-layer-list {
+  flex: 1;
+  min-height: 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #222228;
+  border: 1px solid #1a1a1f;
+  border-radius: 4px;
+  padding: 3px;
+}
+
+.pd-layer {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #34343b;
+  border-radius: 4px;
+  padding: 3px;
+  cursor: pointer;
+  min-height: 48px;
+  flex-shrink: 0;
+}
+
+.pd-layer.active {
+  background: #46408a;
+  outline: 1px solid #5b4ee6;
+}
+
+.pd-layer-eye {
+  min-width: 30px;
+  min-height: 30px;
+  border: none;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.pd-layer-thumb {
+  width: 56px;
+  height: 42px;
+  background: repeating-conic-gradient(#777 0 25%, #999 0 50%) 0 0 / 10px 10px;
+  border: 1px solid #1a1a1f;
+  border-radius: 3px;
+}
+
+.pd-layer-name {
+  flex: 1;
+  font-size: 0.78rem;
+  color: #eee;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pd-layer-actions {
+  display: flex;
+  gap: 3px;
+  justify-content: space-between;
+  padding-top: 0.3rem;
+  border-top: 1px solid #1a1a1f;
+}
+
+.pd-mini-btn {
+  min-width: 30px;
+  min-height: 32px;
+  flex: 1;
+  border: none;
+  border-radius: 4px;
+  background: #3c3c45;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.pd-mini-btn:hover {
+  background: #4a4a55;
+}
+
+.pd-mini-btn:disabled {
+  opacity: 0.35;
+}
+
+/* ---------- Status bar ---------- */
+.pd-statusbar {
+  display: flex;
+  gap: 1.5rem;
+  background: #26262c;
+  border-top: 1px solid #1a1a1f;
+  padding: 0.25rem 0.6rem;
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
+  font-size: 0.72rem;
+  color: #999;
+}
+
+/* ---------- Mobile drawers ---------- */
+.pd-mobile-only {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .pd-mobile-only {
+    display: inline-flex;
+  }
+
+  .pd-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(300px, 85vw);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s ease;
+  }
+
+  #pd-left {
+    left: 0;
+    transform: translateX(-105%);
+  }
+
+  #pd-right {
+    right: 0;
+    transform: translateX(105%);
+  }
+
+  #pd-left.open,
+  #pd-right.open {
+    transform: translateX(0);
+  }
+
+  .pd-main {
+    position: relative;
+  }
+
+  .pd-statusbar {
+    display: none;
+  }
+}
+
+/* ---------- Light theme override ---------- */
+#pro-draw {
+  background: #f5f5f7;
+  color: #222;
+}
+
+.pd-topbar,
+.pd-statusbar {
+  background: #fff;
+  border-color: #ddd;
+  color: #222;
+}
+
+.pd-panel {
+  background: #fafafa;
+}
+
+.pd-btn {
+  background: #eee;
+  color: #222;
+}
+
+.pd-btn:hover {
+  background: #e0e0e0;
+}
+
+.pd-btn.primary {
+  background: #5b4ee6;
+  color: #fff;
+}
+
+.pd-dock h4 {
+  background: #eee;
+  color: #333;
+}
+
+.pd-brush {
+  background: #fff;
+  color: #222;
+  border: 1px solid #ddd;
+}
+
+.pd-brush:hover {
+  background: #f0f0f0;
+}
+
+.pd-brush.active {
+  background: #5b4ee6;
+  color: #fff;
+}
+
+.pd-layer {
+  background: #fff;
+  color: #222;
+}
+
+.pd-layer.active {
+  background: #e8e4ff;
+  outline: 1px solid #5b4ee6;
+}
+
+#pd-nav {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.pd-mini-btn {
+  background: #eee;
+  color: #222;
+}
+
+/* Force color controls visible in Pro Drawing */
+.pd-color-row {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+#pd-color {
+  width: 64px !important;
+  height: 48px !important;
+  border: 2px solid #ccc !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+#pd-color-hex {
+  font-family: monospace;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.pd-palette {
+  display: grid !important;
+  grid-template-columns: repeat(8, 1fr) !important;
+  gap: 4px !important;
+  margin-top: 0.5rem;
+}
+
+.pd-swatch {
+  width: 100% !important;
+  aspect-ratio: 1 !important;
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+}
